@@ -1,0 +1,457 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cards Apple-style • Loop Infinito</title>
+
+  <!-- Satoshi (Fontshare CDN) -->
+  <link rel="preconnect" href="https://api.fontshare.com" />
+  <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=satoshi@300,400,500,700&display=swap" />
+  <!-- Fonte: exemplo de embed Fontshare via API :contentReference[oaicite:0]{index=0} -->
+
+  <style>
+    :root{
+      --bg: #f5f5f7;      /* Apple-like */
+      --card: #ffffff;
+      --text: #1d1d1f;
+      --muted: #6e6e73;
+      --shadow: 0 12px 30px rgba(0,0,0,.08);
+      --radius: 18px;
+      --gap: 16px;
+      --peek: 48px;       /* quanto “aparece” do próximo card */
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: "Satoshi", system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    .wrap{
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 16px 40px;
+    }
+
+    .top{
+      display:flex;
+      align-items:flex-start;
+      justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    h1{
+      font-size: clamp(22px, 4.6vw, 34px);
+      line-height: 1.08;
+      margin: 0;
+      letter-spacing: -0.02em;
+    }
+
+    .cta{
+      margin-top: 8px;
+      font-weight: 500;
+      color: #0066cc;
+      text-decoration: none;
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+      white-space: nowrap;
+    }
+    .cta:hover{ text-decoration: underline; }
+
+    /* ===== Carousel ===== */
+    .carousel{
+      position: relative;
+    }
+
+    .track{
+      display:flex;
+      gap: var(--gap);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      padding: 10px 0 6px;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none; /* Firefox */
+      overscroll-behavior-x: contain;
+    }
+    .track::-webkit-scrollbar{ display:none; }
+
+    /* tamanho do card (responsivo) */
+    .card{
+      scroll-snap-align: start;
+      flex: 0 0 calc(100% - var(--peek));
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px 18px 16px;
+      min-height: 220px;
+      position: relative;
+      user-select: none;
+    }
+
+    @media (min-width: 520px){
+      .card{ flex-basis: 420px; }
+    }
+
+    .badge{
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .title{
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.15;
+      letter-spacing: -0.02em;
+      font-weight: 700;
+    }
+
+    .desc{
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.35;
+      max-width: 34ch;
+    }
+
+    .icon{
+      position:absolute;
+      left: 18px;
+      bottom: 16px;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      display:grid;
+      place-items:center;
+      background: #f2f2f2;
+    }
+
+    .plus{
+      position:absolute;
+      right: 14px;
+      bottom: 14px;
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      border: 0;
+      background: rgba(0,0,0,.78);
+      color: white;
+      font-size: 22px;
+      line-height: 0;
+      display:grid;
+      place-items:center;
+      cursor:pointer;
+    }
+    .plus:active{ transform: scale(.98); }
+
+    /* Controles (setas + bolinhas) */
+    .controls{
+      display:flex;
+      align-items:center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .arrow{
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      border: 1px solid rgba(0,0,0,.12);
+      background: rgba(255,255,255,.65);
+      backdrop-filter: blur(10px);
+      cursor:pointer;
+      display:grid;
+      place-items:center;
+    }
+    .arrow:active{ transform: scale(.98); }
+
+    .dots{
+      display:flex;
+      gap: 8px;
+      align-items:center;
+    }
+    .dot{
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(0,0,0,.22);
+      border: 0;
+      cursor: pointer;
+      padding: 0;
+    }
+    .dot[aria-current="true"]{
+      background: rgba(0,0,0,.72);
+      width: 26px;
+    }
+
+    /* Acessibilidade: reduzir movimento */
+    @media (prefers-reduced-motion: reduce){
+      .track{ scroll-behavior: auto; }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="wrap">
+    <div class="top">
+      <div>
+        <h1>Motivos para comprar<br>seu iPhone na Apple.</h1>
+        <a class="cta" href="#" aria-label="Comprar iPhone">Comprar iPhone <span aria-hidden="true">›</span></a>
+      </div>
+    </div>
+
+    <section class="carousel" aria-label="Galeria de cards">
+      <div class="track" id="track" tabindex="0" aria-live="polite"></div>
+
+      <div class="controls" aria-label="Controles do carrossel">
+        <button class="arrow" id="prev" aria-label="Anterior">‹</button>
+        <div class="dots" id="dots" aria-label="Indicadores"></div>
+        <button class="arrow" id="next" aria-label="Próximo">›</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    /**
+     * Carrossel:
+     * - 4 cards reais (originais)
+     * - clones nas pontas para loop infinito suave
+     * - autoplay a cada 5s (só nos cards)
+     * - pausa quando a seção não está visível e quando o usuário interage
+     */
+
+    const DATA = [
+      {
+        badge: "App Apple Store",
+        title: "Uma experiência de compra inspirada em você.",
+        desc: "Um jeito mais pessoal de comprar.",
+        icon: "🛍️"
+      },
+      {
+        badge: "Entrega e retirada",
+        title: "Receba do seu jeito. Sem complicação.",
+        desc: "Entrega rápida ou retirada na loja.",
+        icon: "📦"
+      },
+      {
+        badge: "Trade In",
+        title: "Troque seu iPhone e economize.",
+        desc: "Crédito na compra de um novo iPhone.",
+        icon: "♻️"
+      },
+      {
+        badge: "Especialistas Apple",
+        title: "Ajuda de quem entende de iPhone.",
+        desc: "Suporte para configurar e aproveitar mais.",
+        icon: "👩‍💻"
+      },
+    ];
+
+    const track = document.getElementById("track");
+    const dotsWrap = document.getElementById("dots");
+    const btnPrev = document.getElementById("prev");
+    const btnNext = document.getElementById("next");
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // ===== Render cards com clones para loop infinito =====
+    const originals = DATA.map((item, i) => ({...item, __i: i, __type: "orig"}));
+    const clonedHead = [{...originals[originals.length - 1], __type: "clone"}]; // último no começo
+    const clonedTail = [{...originals[0], __type: "clone"}];                   // primeiro no fim
+    const items = [...clonedHead, ...originals, ...clonedTail];
+
+    function cardHTML(item){
+      return `
+        <article class="card" data-index="${item.__i}" data-type="${item.__type}">
+          <div class="badge">${item.badge}</div>
+          <h3 class="title">${item.title}</h3>
+          <p class="desc">${item.desc}</p>
+          <div class="icon" aria-hidden="true">${item.icon}</div>
+          <button class="plus" aria-label="Abrir detalhes">+</button>
+        </article>
+      `;
+    }
+
+    track.innerHTML = items.map(cardHTML).join("");
+
+    // ===== Dots (4) =====
+    function renderDots(active){
+      dotsWrap.innerHTML = "";
+      for (let i = 0; i < originals.length; i++){
+        const b = document.createElement("button");
+        b.className = "dot";
+        b.type = "button";
+        b.setAttribute("aria-label", `Ir para card ${i+1}`);
+        b.setAttribute("aria-current", String(i === active));
+        b.addEventListener("click", () => goToOriginal(i));
+        dotsWrap.appendChild(b);
+      }
+    }
+
+    // Helpers de medição
+    function getCardWidth(){
+      const anyCard = track.querySelector(".card");
+      if (!anyCard) return 0;
+      const rect = anyCard.getBoundingClientRect();
+      // largura + gap
+      const style = getComputedStyle(track);
+      const gap = parseFloat(style.columnGap || style.gap || 0);
+      return rect.width + gap;
+    }
+
+    // Índice “visual” dentro da lista com clones (0..items-1)
+    let visualIndex = 1; // começa no primeiro original (porque 0 é clone do último)
+    let isJumping = false;
+
+    function scrollToVisualIndex(idx, smooth = true){
+      const w = getCardWidth();
+      const left = w * idx;
+      if (reducedMotion) smooth = false;
+      track.scrollTo({ left, behavior: smooth ? "smooth" : "auto" });
+      visualIndex = idx;
+      updateDotsFromScroll();
+    }
+
+    function getActiveOriginalIndexFromVisual(idx){
+      // visual 1..4 = originals 0..3
+      if (idx <= 0) return originals.length - 1;
+      if (idx >= originals.length + 1) return 0;
+      return idx - 1;
+    }
+
+    function updateDotsFromScroll(){
+      const active = getActiveOriginalIndexFromVisual(visualIndex);
+      renderDots(active);
+    }
+
+    function goToOriginal(originalIdx){
+      // originalIdx 0..3 => visual 1..4
+      stopAutoplayTemporarily();
+      scrollToVisualIndex(originalIdx + 1, true);
+    }
+
+    function next(){
+      stopAutoplayTemporarily();
+      scrollToVisualIndex(visualIndex + 1, true);
+    }
+    function prev(){
+      stopAutoplayTemporarily();
+      scrollToVisualIndex(visualIndex - 1, true);
+    }
+
+    btnNext.addEventListener("click", next);
+    btnPrev.addEventListener("click", prev);
+
+    // Ajusta “loop infinito” quando chega em clone
+    function normalizeIfOnClone(){
+      if (isJumping) return;
+      const totalOriginals = originals.length;
+
+      // Se foi para o clone do fim (visual = totalOriginals+1), pula para o primeiro original (visual=1) sem animação
+      if (visualIndex === totalOriginals + 1){
+        isJumping = true;
+        requestAnimationFrame(() => {
+          scrollToVisualIndex(1, false);
+          isJumping = false;
+        });
+      }
+
+      // Se foi para o clone do começo (visual = 0), pula para o último original (visual=totalOriginals)
+      if (visualIndex === 0){
+        isJumping = true;
+        requestAnimationFrame(() => {
+          scrollToVisualIndex(totalOriginals, false);
+          isJumping = false;
+        });
+      }
+    }
+
+    // Detecta qual card está ativo pelo scroll (sem travar)
+    let rafId = null;
+    function onScroll(){
+      if (rafId) return;
+      rafId = requestAnimationFrame(() => {
+        rafId = null;
+        const w = getCardWidth();
+        if (!w) return;
+        const idx = Math.round(track.scrollLeft / w);
+        visualIndex = idx;
+        updateDotsFromScroll();
+      });
+    }
+    track.addEventListener("scroll", onScroll, { passive: true });
+
+    track.addEventListener("scrollend", () => {
+      normalizeIfOnClone();
+    });
+
+    // fallback para browsers sem scrollend
+    let scrollEndTimer = null;
+    track.addEventListener("scroll", () => {
+      clearTimeout(scrollEndTimer);
+      scrollEndTimer = setTimeout(() => normalizeIfOnClone(), 120);
+    }, { passive: true });
+
+    // ===== Autoplay (5s) =====
+    let autoplayTimer = null;
+    let pausedByUser = false;
+
+    function startAutoplay(){
+      if (reducedMotion) return;
+      clearInterval(autoplayTimer);
+      autoplayTimer = setInterval(() => {
+        if (pausedByUser) return;
+        // só avança se a seção estiver visível
+        if (!isCarouselVisible) return;
+        scrollToVisualIndex(visualIndex + 1, true);
+      }, 5000);
+    }
+
+    function stopAutoplayTemporarily(){
+      pausedByUser = true;
+      // volta sozinho depois de alguns segundos sem interação
+      clearTimeout(stopAutoplayTemporarily._t);
+      stopAutoplayTemporarily._t = setTimeout(() => {
+        pausedByUser = false;
+      }, 4500);
+    }
+
+    // Pausa ao interagir (touch/mouse/wheel/teclado)
+    ["pointerdown","wheel","keydown","touchstart"].forEach(evt => {
+      track.addEventListener(evt, stopAutoplayTemporarily, { passive: true });
+    });
+
+    // ===== Pausar quando não estiver na tela =====
+    let isCarouselVisible = true;
+    const io = new IntersectionObserver((entries) => {
+      isCarouselVisible = entries.some(e => e.isIntersecting);
+    }, { threshold: 0.25 });
+    io.observe(track);
+
+    // ===== Inicialização =====
+    function init(){
+      renderDots(0);
+      // vai para o primeiro original
+      scrollToVisualIndex(1, false);
+      startAutoplay();
+
+      // Recalcula posição ao redimensionar sem “pular errado”
+      window.addEventListener("resize", () => {
+        scrollToVisualIndex(visualIndex, false);
+      });
+    }
+
+    init();
+  </script>
+</body>
+</html>
